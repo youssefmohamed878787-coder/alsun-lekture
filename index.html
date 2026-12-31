@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نصوص اجتماعية — الألسن</title>
+  <style>
+    :root {
+      --bg-light: #f4f1ea;
+      --card-light: #fbf9f4;
+      --border-light: #dfd9cc;
+      --accent: #18362a;
+      --accent-bright: #24b47e;
+      --dark-bg: #0f1714;
+      --dark-card: #17221d;
+      --dark-text: #eef3f0;
+      --muted: #6b726e;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg-light); color: #161a17; padding: 16px; }
+    .container { max-width: 720px; margin: 0 auto; }
+    h1 { font-size: 1.25rem; margin: 0 0 14px; }
+    .card {
+      background: var(--card-light); border: 1px solid var(--border-light);
+      border-radius: 16px; padding: 14px; margin-bottom: 12px;
+      display: flex; align-items: center; gap: 12px; cursor: pointer;
+    }
+    .badge {
+      width: 52px; height: 52px; border-radius: 12px; background: var(--accent);
+      color: #fff; display: grid; place-items: center; font-weight: 700; flex-shrink: 0;
+    }
+    .card-title { font-weight: 700; margin-bottom: 4px; }
+    .card-sub { font-size: .85rem; color: var(--muted); }
+    .arrow { margin-right: auto; color: var(--accent); font-size: 1.3rem; }
+
+    .reader {
+      display: none; background: var(--dark-bg); color: var(--dark-text);
+      border-radius: 20px; padding: 18px;
+    }
+    .reader.active { display: block; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .btn {
+      background: var(--dark-card); color: var(--dark-text); border: 1px solid #2b3d35;
+      padding: 8px 14px; border-radius: 999px; cursor: pointer; font-size: .9rem;
+    }
+    .btn.primary { background: var(--accent-bright); color: #07150f; border: none; font-weight: 700; }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
+    .tab {
+      background: var(--dark-card); color: var(--dark-text); border: 1px solid #2b3d35;
+      padding: 10px; border-radius: 12px; cursor: pointer; font-weight: 600;
+    }
+    .tab.active { background: var(--accent-bright); color: #07150f; border: none; }
+    .panel { background: var(--dark-card); border-radius: 14px; padding: 14px; line-height: 1.75; }
+    .de-text { direction: ltr; text-align: left; background: #0c1310; padding: 12px; border-radius: 10px; }
+    .flashcard {
+      background: #101915; border: 1px solid #2f463c; border-radius: 14px;
+      padding: 18px; text-align: center; cursor: pointer; margin-top: 12px;
+    }
+    .q-item { margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #26352e; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="indexView">
+      <h1>النصوص الاجتماعية — مقرر د. نهى</h1>
+      <div id="cards"></div>
+    </div>
+
+    <div id="readerView" class="reader">
+      <div class="top-bar">
+        <button class="btn" onclick="goIndex()">← الفهرس</button>
+        <button class="btn primary" onclick="toggleFlash()">بطاقات المراجعة</button>
+      </div>
+      <h2 id="lessonTitle" style="margin:0 0 6px;font-size:1.15rem;"></h2>
+      <div id="lessonSub" style="color:#9fb0a7;font-size:.85rem;"></div>
+
+      <div id="flashBox" class="flashcard hidden" onclick="nextCard()">
+        <div id="fcSide" style="font-size:.8rem;color:#24b47e;margin-bottom:6px;"></div>
+        <div id="fcText" style="font-size:1.05rem;"></div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="explain" onclick="switchTab('explain')">الشرح</button>
+        <button class="tab" data-tab="book" onclick="switchTab('book')">الكتاب</button>
+        <button class="tab" data-tab="quiz" onclick="switchTab('quiz')">التمرين</button>
+      </div>
+      <div id="panel" class="panel"></div>
+    </div>
+  </div>
+
+  <script>
+    const lessons = [
+      {
+        num: "1",
+        title: "الحياة اليومية والأكل في ألمانيا",
+        sub: "Ein typischer Tag von Lena · Esskultur · المفردات الأساسية",
+        explain: [
+          "الوجبات الثلاث الأساسية: Frühstück (الفطار)، Mittagessen (الغداء)، Abendessen/Abendbrot (العشاء).",
+          "في ألمانيا العشاء التقليدي غالباً بارد (خبز + جبن/لحوم)، بينما الغداء قد يكون في Kantine أو Mensa.",
+          "السبورة السريعة: die Mahlzeit (-en) وجبة · die Kantine (-n) مقصف العمل · pünktlich في الموعد."
+        ],
+        book: "Lena ist 15 Jahre alt und lebt mit ihren Eltern und ihrem jüngeren Bruder in Deutschland. Am Morgen steht Lena normalerweise gegen 6:30 Uhr auf. In Deutschland isst man dreimal am Tag.",
+        quiz: [
+          { q: "Wie alt ist Lena?", opts: ["13", "15", "17"], ans: 1 },
+          { q: "Was isst man traditionell zum Abendbrot?", opts: ["Brot mit Wurst und Käse", "Reis mit Fleisch", "Suppe mit Nudeln"], ans: 0 }
+        ],
+        cards: [
+          ["die Mahlzeit", "وجبة (الجمع: Mahlzeiten)"],
+          ["pünktlich", "في الموعد المحدد (لا مبكراً ولا متأخراً)"],
+          ["die Rechnung, -en", "الفاتورة / الحساب"]
+        ]
+      },
+      {
+        num: "2",
+        title: "الأعياد والمناسبات في ألمانيا",
+        sub: "Weihnachten · Silvester · Tag der Deutschen Einheit",
+        explain: [
+          "العد التنازلي قبل عيد الميلاد يُسمى Advent (تقويمه Adventskalender وإكليله بـ 4 شمعات).",
+          "3. Oktober هو يوم الوحدة الألمانية (العيد الوطني).",
+          "31. Dezember هو Silvester ويُستقبل بالألعاب النارية."
+        ],
+        book: "Der Tag der Deutschen Einheit ist der Nationalfeiertag von Deutschland. Er wird am 3. Oktober begangen. Silvester ist am 31. Dezember.",
+        quiz: [
+          { q: "Wie viele Kerzen hat ein Adventskranz?", opts: ["eine", "vier", "vierundzwanzig"], ans: 1 },
+          { q: "Was ist der 3. Oktober?", opts: ["Muttertag", "Nationalfeiertag", "Ostern"], ans: 1 }
+        ],
+        cards: [
+          ["der Feiertag, -e", "يوم عطلة رسمية"],
+          ["die Gewerkschaft, -en", "النقابة العمالية"],
+          ["das Feuerwerk", "الألعاب النارية"]
+        ]
+      },
+      {
+        num: "3",
+        title: "السكن والمدينة مقابل الريف",
+        sub: "Wohnen · Mieten oder kaufen · Abkürzungen",
+        explain: [
+          "Kaltmiete (KM) إيجار أساسي بدون خدمات؛ Warmmiete (WM) تشمل Nebenkosten (NK).",
+          "Kaution (KT) مبلغ تأمين يُسترد عند الإخلاء (بحد أقصى 3 إيجارات أساسية).",
+          "المدينة: مواصلات وتنوع؛ الريف: هدوء ومساحة لكن غالباً تحتاج سيارة."
+        ],
+        book: "WG = Wohngemeinschaft · EBK = Einbauküche · Blk. = Balkon · DG = Dachgeschoss.",
+        quiz: [
+          { q: "Was bedeutet KT?", opts: ["Kaltmiete", "Kaution", "Küchentisch"], ans: 1 },
+          { q: "Ein Vorteil auf dem Land ist...", opts: ["viel Ruhe", "viele U-Bahnen", "hohe Mieten"], ans: 0 }
+        ],
+        cards: [
+          ["die Kaution", "تأمين السكن"],
+          ["die Nebenkosten", "مصاريف إضافية (مياه، تدفئة، قمامة)"],
+          ["umziehen", "ينتقل إلى سكن جديد"]
+        ]
+      }
+    ];
+
+    let current = null, tab = "explain", fcIndex = 0, fcSideFront = true;
+
+    const cardsEl = document.getElementById("cards");
+    lessons.forEach((l, i) => {
+      const d = document.createElement("div");
+      d.className = "card";
+      d.innerHTML = `<div class="badge">${l.num}</div><div><div class="card-title">${l.title}</div><div class="card-sub">${l.sub}</div></div><div class="arrow">‹</div>`;
+      d.onclick = () => openLesson(i);
+      cardsEl.appendChild(d);
+    });
+
+    function openLesson(i) {
+      current = lessons[i]; fcIndex = 0; fcSideFront = true;
+      document.getElementById("indexView").style.display = "none";
+      document.getElementById("readerView").classList.add("active");
+      document.getElementById("lessonTitle").textContent = current.title;
+      document.getElementById("lessonSub").textContent = current.sub;
+      document.getElementById("flashBox").classList.add("hidden");
+      switchTab("explain");
+    }
+
+    function goIndex() {
+      speechSynthesis.cancel();
+      document.getElementById("readerView").classList.remove("active");
+      document.getElementById("indexView").style.display = "block";
+    }
+
+    function switchTab(t) {
+      tab = t;
+      document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
+      const p = document.getElementById("panel");
+      if (t === "explain") {
+        p.innerHTML = current.explain.map(x => `<p>• ${x}</p>`).join("");
+      } else if (t === "book") {
+        p.innerHTML = `<div class="de-text">${current.book}</div><br><button class="btn" onclick="speakDE()">🔊 استمع للنص (تجريبي)</button>`;
+      } else {
+        p.innerHTML = current.quiz.map((q, qi) => `
+          <div class="q-item">
+            <div style="direction:ltr;text-align:left;font-weight:700;margin-bottom:6px;">${qi + 1}. ${q.q}</div>
+            ${q.opts.map((o, oi) => `<label style="display:block;direction:ltr;text-align:left;margin:4px 0;"><input type="radio" name="q${qi}" onchange="checkAns(${qi},${oi})"> ${o}</label>`).join("")}
+            <div id="fb${qi}" style="font-size:.85rem;margin-top:4px;color:#24b47e;"></div>
+          </div>`).join("");
+      }
+    }
+
+    function checkAns(qi, oi) {
+      const ok = current.quiz[qi].ans === oi;
+      document.getElementById("fb" + qi).textContent = ok ? "إجابة صحيحة ✓" : "جرّب مرة ثانية";
+    }
+
+    function speakDE() {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(current.book);
+      u.lang = "de-DE";
+      speechSynthesis.speak(u);
+    }
+
+    function toggleFlash() {
+      const box = document.getElementById("flashBox");
+      box.classList.toggle("hidden");
+      renderCard();
+    }
+
+    function renderCard() {
+      const [de, ar] = current.cards[fcIndex];
+      document.getElementById("fcSide").textContent = fcSideFront ? "Deutsch (اضغط للقلب)" : "العربية (اضغط للتالي)";
+      document.getElementById("fcText").textContent = fcSideFront ? de : ar;
+    }
+
+    function nextCard() {
+      if (fcSideFront) { fcSideFront = false; }
+      else { fcSideFront = true; fcIndex = (fcIndex + 1) % current.cards.length; }
+      renderCard();
+    }
+  </script>
+</body>
+</html>
